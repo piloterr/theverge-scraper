@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="The Verge Scraper API by Piloterr – scrape The Verge data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=theverge-scraper"><img src="images/banner.png" alt="The Verge Scraper API by Piloterr – scrape The Verge data as JSON" width="100%"></a>
 </p>
 
 # The Verge Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=theverge-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr The Verge Scraper API** lets you extract public data from The Verge as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **The Verge Article API** — Read one The Verge story: headline, byline, timestamps, and paragraphs.
-- **The Verge Search API** — List The Verge stories from the front page, a section URL, or a keyword.
+- **The Verge Article API** — Get the headline, authors, dates, section, image and paragraphs of a Verge story from its URL, for tech news archives or analysis.
+- **The Verge Search API** — List story titles and links from The Verge front page or a section URL, or filter the front page by keyword, to follow tech news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [The Verge Article API](#the-verge-article-api) | `/v2/theverge/article` | 100 | Read one The Verge story |
-| [The Verge Search API](#the-verge-search-api) | `/v2/theverge/search` | 100 | List The Verge stories from the front page, a section URL, or a keyword. |
+| [The Verge Article API](#the-verge-article-api) | `/v2/theverge/article` | 100 | Get the headline, authors, dates, section, image and paragraphs of a Verge story from its URL, for tech news archives or analysis. |
+| [The Verge Search API](#the-verge-search-api) | `/v2/theverge/search` | 100 | List story titles and links from The Verge front page or a section URL, or filter the front page by keyword, to follow tech news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=theverge-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## The Verge Article API
 
-Read one The Verge story: headline, byline, timestamps, and paragraphs.
+Get the headline, authors, dates, section, image and paragraphs of a Verge story from its URL, for tech news archives or analysis.
 
 `GET | POST https://api.piloterr.com/v2/theverge/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one The Verge story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | The Verge article URL from search. |
+| `query` | string | ✅ | Full URL of a story on theverge.com, such as a url returned by The Verge Search. A path starting with a slash is also accepted. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/theverge/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.theverge.com/tech/1050996/framework-laptop-12-fedora-linux-intel-wildcat-lake-8gb-review",
+        "query": "https://www.theverge.com/transportation/1056399/tesla-2026-quitting-car-business-elon-musk-robots-cybercab",
     },
     timeout=120,
 )
@@ -88,12 +88,13 @@ type TheVergeArticle = {
   section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.theverge.com/tech/1050996/framework-laptop-12-fedora-linux-intel-wildcat-lake-8gb-review",
+  "query": "https://www.theverge.com/transportation/1056399/tesla-2026-quitting-car-business-elon-musk-robots-cybercab",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/theverge/article?${params}`, {
@@ -114,7 +115,7 @@ POST https://api.piloterr.com/v2/theverge/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.theverge.com/tech/1050996/framework-laptop-12-fedora-linux-intel-wildcat-lake-8gb-review"}
+{"query": "https://www.theverge.com/transportation/1056399/tesla-2026-quitting-car-business-elon-musk-robots-cybercab"}
 ```
 </details>
 
@@ -124,19 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.theverge.com/tech/1050996/framework-laptop-12-fedora-linux-intel-wildcat-lake-8gb-review",
-  "title": "Framework’s Laptop 12 is still flawed but it’s more fun with Linux",
+  "url": "https://www.theverge.com/transportation/1056399/tesla-2026-quitting-car-business-elon-musk-robots-cybercab",
+  "title": "Tesla spent 2026 quietly quitting the car business",
   "authors": [
     "example"
   ],
-  "section": "Tech",
-  "image_url": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/268894_Framework_Laptop_12_2026_Fedora_Linux_ADiBenedetto_0026.jpg?quali…",
+  "section": "Transportation",
+  "image_url": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/TESLA.jpg?quality=90&strip=all&crop=0,10.732984293194,100,78.534031413613",
   "paragraphs": [
-    "From the modular ports to the easy repairs and upgradeability, using a Framework laptop always feels a little special. But that sense of …",
-    "Enter the Framework Laptop 12. Framework’s entry-level laptop is back after its debut last year, and the 12-inch convertible remains a ch…"
+    "When Elon Musk took the stage at Tesla’s annual shareholder meeting in Austin, Texas, earlier this month, he was flanked by two of the ne…",
+    "One is a wedge-shaped, cold-gas-thruster-equipped party trick with lots of impressive engineering under the hood but no clear reason to e…"
   ],
-  "description": "The Framework Laptop 12 remains a great laptop for kids or as a secondary Linux computer. But it has less power and polish than a MacBook…",
-  "published_at": "2026-12-06T14:00:00+00:00"
+  "updated_at": "2026-12-17T12:00:00+00:00",
+  "description": "In 2026, Elon Musk discontinued the Tesla Model S, Model X, and Cybertruck to pivot toward Optimus humanoid robots and Cybercabs—leaving …",
+  "published_at": "2026-12-17T12:00:00+00:00"
 }
 ```
 
@@ -144,18 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the story. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Names in the byline of the story. |
+| `section` | string | Section of The Verge the story belongs to. |
+| `image_url` | string | URL of the lead image. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update, ISO 8601, when available. |
+| `description` | string | Short summary published with the story. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## The Verge Search API
 
-List The Verge stories from the front page, a section URL, or a keyword.
+List story titles and links from The Verge front page or a section URL, or filter the front page by keyword, to follow tech news.
 
 `GET | POST https://api.piloterr.com/v2/theverge/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -163,8 +166,8 @@ List The Verge stories from the front page, a section URL, or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a The Verge URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | A keyword that filters the front page titles, or a theverge.com page URL. Leave empty for the front page. |
+| `page` | number | — | Page number, starting at 1. Each page holds 20 cards. |
 
 ### Python example
 
@@ -177,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/theverge/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.theverge.com",
+        "query": "AI",
     },
     timeout=120,
 )
@@ -194,7 +197,6 @@ type TheVergeSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -206,7 +208,7 @@ type TheVergeSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.theverge.com",
+  "query": "AI",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/theverge/search?${params}`, {
@@ -227,7 +229,7 @@ POST https://api.piloterr.com/v2/theverge/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.theverge.com"}
+{"query": "AI"}
 ```
 </details>
 
@@ -239,9 +241,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.theverge.com/tech/1050996/framework-laptop-12-fedora-linux-intel-wildcat-lake-8gb-review",
-      "title": "Framework’s Laptop 12 is still flawed but it’s more fun with Linux",
-      "image_url": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/268894_Framework_Laptop_12_2026_Fedora_Linux_ADiBenedetto_0026.jpg?quali…"
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1061012/ai-race-rush-openai-anthropic-win",
+      "title": "The AI race to where?"
+    },
+    {
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1062169/gmail-ai-inbox-meta-muse-chatgpt-dots-agents",
+      "title": "I’m ready to hand my inbox over to AI"
     }
   ],
   "pagination": {
@@ -258,11 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Story cards, each with title, url and, when the card has one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (cards returned), total_results, total_pages and next, which is null here. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -296,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — The Verge plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — The Verge plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=theverge-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -312,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/theverge/article` **100**, `/v2/theverge/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/theverge/article` **100**, `/v2/theverge/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=theverge-scraper) for plans.
 
 ### What data does the The Verge API return?
 
-Each endpoint returns structured JSON: **The Verge Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **The Verge Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **The Verge Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **The Verge Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate The Verge results?
 
@@ -355,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=theverge-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=theverge-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=theverge-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=theverge-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>The Verge is a trademark of its respective owner. This repository is not affiliated with or endorsed by The Verge. Examples are released under the MIT license.</sub>
